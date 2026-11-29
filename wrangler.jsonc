@@ -1,0 +1,10 @@
+// Cloudflare Workers configuration: serves the static results page in docs/.
+// Cloudflare rebuilds and redeploys on every push to main, including the
+// weekly data update commit from GitHub Actions.
+{
+  "name": "nowcast",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./docs"
+  }
+}
