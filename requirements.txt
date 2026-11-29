@@ -1,0 +1,9 @@
+pandas>=2.2
+numpy>=1.26
+requests>=2.31
+matplotlib>=3.8
+python-dotenv>=1.0
+fmiopendata>=0.5
+plotly>=5.20
+holidays>=0.50
+scipy>=1.11

@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nowcasting Finnish Industry</title>
+<meta name="description" content="Can hourly electricity data nowcast Finnish industrial production? A nowcasting model tested out of sample with open data from Statistics Finland, Fingrid and the Finnish Meteorological Institute.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #191919;
+    --text-2: #5f5f5f;
+    --border: #e7e4dc;
+    --grid: #eeeeee;
+    --accent-bg: #f3f0e8;
+    --s-ip: #257de0;
+    --s-el: #f47230;
+    --s-adj: #00a888;
+    --s-ind: #e09a00;
+    --s-price: #191919;
+    --s-bench: #9c9c9c;
+    --shade: rgba(0, 0, 0, 0.045);
+    --div-neg-2: #b42324;
+    --div-neg-1: #f08c8c;
+    --div-mid: #efefef;
+    --div-pos-1: #84b9f3;
+    --div-pos-2: #1757ac;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212;
+      --surface: #191919;
+      --text: #efefef;
+      --text-2: #a3a3a3;
+      --border: #2c2c2c;
+      --grid: #2a2a2a;
+      --accent-bg: #202020;
+      --s-ip: #338ced;
+      --s-el: #e76624;
+      --s-adj: #00a888;
+      --s-ind: #d28e05;
+      --s-price: #efefef;
+      --s-bench: #6b6b6b;
+      --shade: rgba(255, 255, 255, 0.05);
+      --div-neg-2: #f07b7c;
+      --div-neg-1: #8a3536;
+      --div-mid: #383838;
+      --div-pos-1: #24538a;
+      --div-pos-2: #6aabf1;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #a3a3a3;
+    --border: #2c2c2c;
+    --grid: #2a2a2a;
+    --accent-bg: #202020;
+    --s-ip: #338ced;
+    --s-el: #e76624;
+    --s-adj: #00a888;
+    --s-ind: #d28e05;
+    --s-price: #efefef;
+    --s-bench: #6b6b6b;
+    --shade: rgba(255, 255, 255, 0.05);
+    --div-neg-2: #f07b7c;
+    --div-neg-1: #8a3536;
+    --div-mid: #383838;
+    --div-pos-1: #24538a;
+    --div-pos-2: #6aabf1;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header.hero { padding: 72px 0 32px; }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-2); margin: 0 0 16px;
+  }
+  h1 {
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 700;
+    font-size: clamp(32px, 5.5vw, 54px); line-height: 1.08; letter-spacing: -0.015em;
+    margin: 0 0 20px; max-width: 18ch;
+  }
+  .lede { font-size: clamp(17px, 2.1vw, 20px); color: var(--text-2); max-width: 62ch; margin: 0; }
+  .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  .stats {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 1px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin: 40px 0 8px;
+  }
+  .stat { background: var(--surface); padding: 20px 20px 18px; }
+  .stat.lead { box-shadow: inset 4px 0 0 var(--s-adj); padding-left: 24px; }
+  .stat .k { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin-bottom: 4px; }
+  .stat .v { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat.lead .v { font-size: 40px; }
+  .stat .v small { font-size: 18px; font-weight: 600; color: var(--text-2); }
+  .stat .l { font-size: 14px; color: var(--text-2); margin-top: 6px; line-height: 1.4; }
+
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 18px 0 0; color: var(--text-2); }
+  nav.toc a { text-decoration: none; }
+  nav.toc a:hover { color: var(--text); text-decoration: underline; }
+  nav.toc b { font-weight: 600; color: var(--text); margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+  section { padding: 48px 0 8px; }
+  h2 {
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 700;
+    font-size: clamp(24px, 3.4vw, 32px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em;
+  }
+  .step { font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+  p { margin: 0 0 14px; max-width: 70ch; }
+  p.muted { color: var(--text-2); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 18px 8px; margin: 20px 0 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .card-title { font-weight: 600; font-size: 16px; margin: 0; }
+  .card-sub { font-size: 14px; color: var(--text-2); margin: 2px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--text); margin: 12px 0 0; }
+  .legend span { white-space: nowrap; }
+  .chart { width: 100%; height: 420px; }
+  .chart.tall { height: 520px; }
+  .chart.short { height: 320px; }
+  .chart.heat { height: 330px; }
+  .note { font-size: 13px; color: var(--text-2); margin: 4px 0 10px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--accent-bg); }
+  .seg button {
+    font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--text-2);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .seg button:focus-visible { outline: 2px solid var(--s-ip); outline-offset: 1px; }
+
+  .scale { display: grid; grid-template-columns: auto minmax(160px, 260px) auto; align-items: center;
+           gap: 2px 10px; font-size: 13px; color: var(--text-2); margin-top: 12px; justify-content: start; }
+  .scale-bar { height: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--div-neg-2), var(--div-neg-1), var(--div-mid), var(--div-pos-1), var(--div-pos-2)); }
+  .scale-ticks { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; }
+  .scale-ticks b { font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  .tbl-wrap { overflow-x: auto; margin: 4px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--text-2); font-weight: 600; }
+  tr.main td { font-weight: 600; }
+  th.grp { text-align: center; border-bottom: 0; color: var(--text); }
+  table.mini { width: auto; margin: 4px 0 12px; }
+  table.mini td:last-child { font-weight: 600; }
+
+  .findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0 8px; }
+  .finding { border-top: 2px solid var(--text); padding-top: 12px; }
+  .finding b { display: block; margin-bottom: 4px; }
+  .finding span { color: var(--text-2); font-size: 15px; }
+  .finding .num { display: block; font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+
+  ul.misses { list-style: none; padding: 0; margin: 4px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  ul.misses li { font-size: 13px; background: var(--accent-bg); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+
+  details { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin: 8px 0 16px; }
+  summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 15px; }
+  details .tbl { padding: 0 16px 16px; overflow-x: auto; }
+
+  .method { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 32px; }
+  .method h3 { font-size: 16px; margin: 0 0 4px; }
+  .method p { font-size: 15px; color: var(--text-2); }
+
+  footer { border-top: 1px solid var(--border); margin-top: 56px; padding: 28px 0 48px; color: var(--text-2); font-size: 14px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  .theme-toggle {
+    position: fixed; top: 14px; right: 14px; z-index: 5;
+    font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  }
+
+  @media (max-width: 820px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat.lead { grid-column: 1 / -1; }
+    .findings, .method { grid-template-columns: 1fr; }
+    .legend span { white-space: normal; }
+    table.mini th, table.mini td:first-child { white-space: normal; }
+    header.hero { padding-top: 56px; }
+    .chart { height: 360px; }
+    .chart.tall { height: 500px; }
+    .chart.heat { height: 300px; }
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle colour theme">Theme</button>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Nowcasting · Open data · Finland</p>
+    <h1>Can electricity use tell us how Finnish industry is doing?</h1>
+    <p class="lede">Official industrial production figures arrive about six weeks after the month ends. Hourly electricity consumption is published almost in real time. This project builds a nowcast from the power grid, weather and electricity prices, and tests it honestly on months the model had not seen.</p>
+
+    <div class="stats" role="list">
+      <div class="stat lead" role="listitem">
+        <div class="k">Nowcast · <span id="hLiveMonth"></span></div>
+        <div class="v" id="hLive"></div>
+        <div class="l" id="hLiveNote"></div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="k">Out-of-sample error</div>
+        <div class="v" id="hGain"></div>
+        <div class="l" id="hGainNote"></div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="k">Lead time</div>
+        <div class="v">~6<small> weeks</small></div>
+        <div class="l">ahead of the official figure</div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="k">Months tested</div>
+        <div class="v" id="hTests"></div>
+        <div class="l" id="hTestsNote"></div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Sections">
+      <a href="#problem"><b>1</b>The problem</a>
+      <a href="#fix"><b>2</b>The fix</a>
+      <a href="#test"><b>3</b>The test</a>
+      <a href="#errors"><b>4</b>Where it fails</a>
+      <a href="#dead-ends"><b>5</b>What did not work</a>
+      <a href="#method">Data and method</a>
+    </nav>
+  </header>
+
+  <!-- 1. Problem -->
+  <section id="problem">
+    <div class="step">1 · The problem</div>
+    <h2>Raw electricity use barely tracks industry</h2>
+    <p>Total electricity consumption and the volume index of industrial output move very differently. Electricity peaks every winter because of heating, while industrial output dips every July during the summer holidays.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title" id="pTitle"></p>
+          <p class="card-sub" id="pSub"></p>
+        </div>
+        <div class="seg" role="group" aria-label="Choose view">
+          <button type="button" data-view="levels" aria-pressed="true">Levels</button>
+          <button type="button" data-view="yoy" aria-pressed="false">Annual change</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s-ip)"></i>Industrial production</span>
+        <span><i class="sw" style="background:var(--s-el)"></i>Electricity consumption</span>
+      </div>
+      <div id="chartProblem" class="chart"></div>
+    </div>
+  </section>
+
+  <!-- 2. Fix -->
+  <section id="fix">
+    <div class="step">2 · The fix</div>
+    <h2>Remove the weather, then the price</h2>
+    <p>Temperature explains most of the variation in electricity use, so daily load is first adjusted for heating and cooling degrees, workdays and calendar months. A second distortion remains. In the 2022 energy crisis, high prices cut electricity use while industrial output held up, and the saving lasted long after the price peak. Adjusting for the mean price over the past twelve months removes it. The implied effect is small: a doubling of that mean price lowers electricity use by about <span id="elast"></span>.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">Annual change in industrial output and adjusted electricity use</p>
+          <p class="card-sub">Top: electricity price, 12-month mean, EUR/MWh. Bottom: annual change, %; electricity in percentage points of its average level.</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s-ip)"></i>Industrial production</span>
+        <span><i class="sw" style="background:var(--s-el)"></i>Electricity, temperature-adjusted</span>
+        <span><i class="sw" style="background:var(--s-adj)"></i>Electricity, temperature- and price-adjusted</span>
+        <span><i class="sw" style="background:var(--s-price)"></i>Price, 12-month mean</span>
+      </div>
+      <div id="chartFix" class="chart tall"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">Correlation with industrial output, by period</p>
+          <p class="card-sub">Annual changes, estimated on the full sample. Step 3 tests how much of this survives on unseen months.</p>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s-el)"></i>Temperature-adjusted</span>
+        <span><i class="sw" style="background:var(--s-adj)"></i>Temperature- and price-adjusted</span>
+      </div>
+      <div id="chartBars" class="chart short"></div>
+    </div>
+  </section>
+
+  <!-- 3. Test -->
+  <section id="test">
+    <div class="step">3 · The test</div>
+    <h2>The nowcast, tested on unseen months</h2>
+    <p>Full-sample correlations flatter any indicator. The real test is a pseudo-real-time simulation. For every month since 2019 the model is re-estimated using only the data that existed when the month ended: electricity, temperature and price up to that month, and industrial production two months back. The weather and price adjustments and the price window are re-estimated each time too, so no future data leaks into the test.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">Nowcast vs. actual, annual change of industrial production, %</p>
+          <p class="card-sub" id="tSub"></p>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s-ip)"></i>Actual</span>
+        <span><i class="sw" style="background:var(--s-bench)"></i>Autoregressive benchmark</span>
+        <span><i class="sw" style="background:var(--s-adj)"></i>Nowcast with adjusted electricity</span>
+      </div>
+      <div id="chartTest" class="chart"></div>
+      <div class="tbl-wrap"><table id="testTable"></table></div>
+      <p class="note">RMSE: root mean squared error, percentage points. Relative: error compared with the autoregressive benchmark; below 1 is better. p: Diebold–Mariano test against the benchmark.</p>
+    </div>
+
+    <div class="card" id="trackCard" hidden>
+      <div class="card-head">
+        <div>
+          <p class="card-title">Live track record</p>
+          <p class="card-sub">Nowcasts published in real time, before the official figure existed, and how they turned out. The page updates itself every week.</p>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table id="trackTable"></table></div>
+    </div>
+
+    <div class="findings">
+      <div class="finding"><b>A modest but real gain</b><span>Right after the month ends, adjusted electricity cuts the error by about a tenth against the benchmark, and the difference is statistically significant.</span></div>
+      <div class="finding"><b>Less useful later</b><span>Once the previous month's official figure is out, the benchmark is stronger and the gain shrinks.</span></div>
+      <div class="finding"><b>Two honest caveats</b><span>The sign restriction on the price effect was added after a first test run, and the targets are revised data, not first releases.</span></div>
+    </div>
+  </section>
+
+  <!-- 4. Errors -->
+  <section id="errors">
+    <div class="step">4 · Where it fails</div>
+    <h2>Sudden shocks are still a surprise</h2>
+    <p>Each cell shows how far the actual figure landed from the nowcast. Red months came in below the nowcast. The model is slow at turning points: it was too optimistic in the 2020 and 2023 downturns and too cautious in the 2022 upswing. <span id="eBias"></span> The largest single misses come from shocks that electricity use does not signal in advance, such as the COVID-19 collapse in spring 2020 and the political strikes in March 2024.</p>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">Nowcast error by month: actual minus nowcast, percentage points</p>
+          <p class="card-sub" id="eSub"></p>
+        </div>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <span>Below nowcast</span>
+        <span class="scale-bar"></span>
+        <span>Above nowcast</span>
+        <span class="scale-ticks"><b>−8</b><b>−4</b><b>0</b><b>+4</b><b>+8</b></span>
+      </div>
+      <div id="chartErrors" class="chart heat"></div>
+      <p class="note">Largest misses:</p>
+      <ul class="misses" id="misses"></ul>
+    </div>
+  </section>
+
+  <!-- 5. Dead ends -->
+  <section id="dead-ends">
+    <div class="step">5 · What did not work</div>
+    <h2>Ideas that looked better than they were</h2>
+    <p>Several promising indicators did not beat the simple adjusted total. They are reported here because knowing what fails is part of the result.</p>
+
+    <div class="findings">
+      <div class="finding"><b>Night base load</b><span class="num" id="dNight"></span><span>Load at 01–05 should be mostly industrial, but it tracks output slightly worse than total load (<span id="dTotal"></span>).</span></div>
+      <div class="finding"><b>Workday vs. weekend gap</b><span class="num" id="dGap"></span><span>The difference between workday and weekend load does not move with industrial output at all.</span></div>
+      <div class="finding"><b>Unrestricted price effect</b><span class="num" id="dUnres"></span><span>Error relative to the benchmark without a sign restriction, against <span id="dRes"></span> with it. Before 2022, prices and demand rose together with the business cycle, so the unrestricted adjustment removed the very signal it should keep.</span></div>
+    </div>
+
+    <div class="card" id="meterCard" hidden>
+      <div class="card-head">
+        <div>
+          <p class="card-title">A direct industry meter, not yet better</p>
+          <p class="card-sub" id="mSub"></p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:8px">Since August 2023, Fingrid Datahub publishes hourly consumption by user group, including industry. It covers distribution networks only, so the largest energy-intensive plants are missing, and three years are too few to remove the weather reliably.</p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--s-ip)"></i>Industrial production</span>
+        <span><i class="sw" style="background:var(--s-adj)"></i>Total consumption, temperature- and price-adjusted</span>
+        <span><i class="sw" style="background:var(--s-ind)"></i>Industry user group, temperature-adjusted</span>
+      </div>
+      <div id="chartMeter" class="chart short"></div>
+      <div class="tbl-wrap"><table class="mini" id="meterTable"></table></div>
+    </div>
+
+    <details>
+      <summary>Show all tested price windows</summary>
+      <div class="tbl">
+        <table id="windowTable"></table>
+        <p class="note">Full-sample correlations of annual changes with industrial output. In the out-of-sample test the window is chosen again every month from the data available at the time.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="method">
+    <h2>Data and method</h2>
+    <div class="method">
+      <div>
+        <h3>Industrial production</h3>
+        <p>Statistics Finland, volume index of industrial output, total industry (BCD), 2021 = 100, via the PxWeb API. Working-day adjusted series for annual changes.</p>
+      </div>
+      <div>
+        <h3>Electricity consumption</h3>
+        <p>Fingrid Open Data, dataset 124. Irregular hourly and 15-minute data is put on an hourly grid, short gaps are interpolated, and months follow Finnish local time.</p>
+      </div>
+      <div>
+        <h3>Temperature</h3>
+        <p>Finnish Meteorological Institute, daily mean temperature in Helsinki, Tampere, Turku and Oulu. Daily load is regressed on heating and cooling degrees, a workday flag and calendar months.</p>
+      </div>
+      <div>
+        <h3>Electricity price</h3>
+        <p>Fingrid imbalance price (datasets 92 and 319), which equals the day-ahead price in hours without balancing. Load is regressed on the trailing mean log price and a trend, with a non-positive price effect.</p>
+      </div>
+      <div>
+        <h3>Nowcasting model</h3>
+        <p>A bridge regression of the annual change of industrial production on its last known value and the adjusted electricity indicator, re-estimated every month on the data available at the time.</p>
+      </div>
+      <div>
+        <h3>Next steps</h3>
+        <p>Evaluate against first-release figures, and combine electricity with other fast indicators such as heavy traffic and business confidence.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Data © Statistics Finland, Fingrid Oyj and the Finnish Meteorological Institute, licensed under CC BY 4.0. Industrial production up to <span id="lastMonth"></span>. Page generated <span id="generated"></span>.</p>
+    <p id="repoLine" hidden><a id="repoLink" href="#">Source code on GitHub</a></p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d = 2) => {
+    if (v == null || isNaN(v)) return "–";
+    const s = v.toFixed(d);
+    return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s.replace("-", "−");  // no "−0.00"
+  };
+  const sgn = (v, d = 1) => (v == null ? "–" : (v > 0 ? "+" : "") + fmt(v, d));
+
+  // ---------- static text ----------
+  const H = DATA.headline, S = DATA.stats, D = DATA.dead_ends;
+  if (H.live) {
+    $("hLiveMonth").textContent = H.live.month;
+    $("hLive").innerHTML = sgn(H.live.nowcast) + "<small> %</small>";
+    const timing = H.live.lag === 1
+      ? `Made after the ${H.live.known_to} figure was released, so one month later than the timing tested on the right.`
+      : `Made right after the month ended, with industrial production known to ${H.live.known_to}, the timing tested on the right.`;
+    $("hLiveNote").textContent = `Annual change of industrial production. 80 % range ${sgn(H.live.low)} to ${sgn(H.live.high)} %. ` +
+      `Official figure due in ${H.live.release}. ${timing}`;
+  }
+  $("hGain").innerHTML = "−" + fmt(H.gain_vs_ar, 0) + "<small> %</small>";
+  $("hGainNote").textContent = `vs. a simple benchmark, on unseen months (p = ${fmt(H.p_vs_ar)})`;
+  $("hTests").textContent = H.n_tests;
+  $("hTestsNote").textContent = `nowcasts, ${H.test_first} – ${H.test_last}`;
+  $("elast").textContent = fmt(Math.abs(S.elasticity_doubling), 0) + " %";
+  $("lastMonth").textContent = S.last_month;
+  $("generated").textContent = S.generated;
+  if (DATA.repo_url) { $("repoLink").href = DATA.repo_url; $("repoLine").hidden = false; }
+
+  $("dNight").textContent = "r = " + fmt(D.night_r);
+  $("dTotal").textContent = "r = " + fmt(D.total_r);
+  $("dGap").textContent = "r = " + fmt(D.gap_r);
+  $("dUnres").textContent = fmt(D.unres_rel);
+  $("dRes").textContent = fmt(D.res_rel);
+
+  // window table
+  let wt = "<thead><tr><th>Price window</th>" + DATA.period_labels.map(p => `<th>${p}</th>`).join("") + "<th>All</th></tr></thead><tbody>";
+  DATA.windows.forEach(r => {
+    wt += `<tr><td>${r.window === 0 ? "No price adjustment" : r.window + " months"}</td>` +
+      r.values.map(v => `<td>${fmt(v)}</td>`).join("") + `<td>${fmt(r.all)}</td></tr>`;
+  });
+  $("windowTable").innerHTML = wt + "</tbody>";
+
+  // test table
+  const T = DATA.test;
+  $("tSub").textContent = `${T.first} – ${T.last}, ${T.n} nowcasts, each made right after the month ended.`;
+  let tt = "<thead><tr><th></th><th class='grp' colspan='3'>Right after the month ends</th>" +
+           "<th class='grp' colspan='3'>After previous month's release</th></tr>" +
+           "<tr><th>Model</th><th>RMSE</th><th>Relative</th><th>p</th><th>RMSE</th><th>Relative</th><th>p</th></tr></thead><tbody>";
+  T.table.forEach(r => {
+    tt += `<tr class="${r.main ? "main" : ""}"><td>${r.label}</td>` +
+      [2, 1].map(l => `<td>${fmt(r["rmse_" + l])}</td><td>${fmt(r["rel_" + l])}</td><td>${r["p_" + l] == null ? "–" : fmt(r["p_" + l])}</td>`).join("") +
+      "</tr>";
+  });
+  $("testTable").innerHTML = tt + "</tbody>";
+
+  // live track record
+  if (DATA.track && DATA.track.length) {
+    $("trackCard").hidden = false;
+    let tr = "<thead><tr><th>Month</th><th>Made on</th><th>IP known to</th><th>Nowcast</th><th>80 % range</th><th>Actual</th><th>Within range</th></tr></thead><tbody>";
+    DATA.track.forEach(r => {
+      const known = r.lag === 1 ? "previous month" : "two months back";
+      tr += `<tr><td>${r.month}</td><td>${r.made_on}</td><td>${known}</td><td>${sgn(r.nowcast)} %</td>` +
+        `<td>${sgn(r.low)} … ${sgn(r.high)}</td>` +
+        `<td>${r.actual == null ? "pending" : sgn(r.actual) + " %"}</td>` +
+        `<td>${r.in_range == null ? "–" : (r.in_range ? "Yes" : "No")}</td></tr>`;
+    });
+    $("trackTable").innerHTML = tr + "</tbody>";
+  }
+
+  // errors text
+  const E = DATA.errors;
+  $("eBias").textContent = `On average the nowcast was ${fmt(Math.abs(E.mean_err), 1)} percentage points too ${E.mean_err < 0 ? "high" : "low"}, ` +
+    `about as much as the benchmark (${fmt(Math.abs(E.mean_err_ar), 1)}), so the bias comes from the autoregressive part, not from electricity.`;
+  $("eSub").textContent =`${fmt(E.share_within_3, 0)} % of nowcasts land within ±3 percentage points. Hover a cell for the details.`;
+  $("misses").innerHTML = E.largest.map(m => `<li>${m.month}: ${sgn(m.err)} pp</li>`).join("");
+
+  // meter
+  const M = D.meter;
+  if (M) {
+    $("meterCard").hidden = false;
+    $("mSub").textContent = `Annual change, ${M.first} – ${M.last}, ${M.n} months.`;
+    const rows = [
+      ["Industry user group, temperature-adjusted", M.r.industry_adj_yoy],
+      ["Total consumption, temperature- and price-adjusted", M.r.total_temp_price_adj_yoy],
+    ];
+    $("meterTable").innerHTML = "<thead><tr><th>Correlation with industrial output, same months</th><th>r</th></tr></thead><tbody>" +
+      rows.map(([l, v]) => `<tr><td>${l}</td><td>${fmt(v)}</td></tr>`).join("") + "</tbody>";
+  }
+
+  // ---------- theme ----------
+  const root = document.documentElement;
+  try { const saved = localStorage.getItem("theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  $("themeToggle").addEventListener("click", () => {
+    const dark = getComputedStyle(root).getPropertyValue("--bg").trim() === "#121212";
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    renderAll();
+  });
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", renderAll);
+
+  function tok() {
+    const cs = getComputedStyle(root);
+    const g = (n) => cs.getPropertyValue(n).trim();
+    return { text: g("--text"), text2: g("--text-2"), grid: g("--grid"), surface: g("--surface"),
+             ip: g("--s-ip"), el: g("--s-el"), adj: g("--s-adj"), ind: g("--s-ind"), price: g("--s-price"),
+             bench: g("--s-bench"), shade: g("--shade"), border: g("--border"),
+             div: [g("--div-neg-2"), g("--div-neg-1"), g("--div-mid"), g("--div-pos-1"), g("--div-pos-2")] };
+  }
+
+  const CONFIG = { displaylogo: false, responsive: true,
+    modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"] };
+
+  function baseLayout(c) {
+    return {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Inter, Segoe UI, sans-serif", size: 12, color: c.text2 },
+      margin: { l: 44, r: 12, t: 12, b: 36 },
+      hovermode: "x unified",
+      hoverlabel: { bgcolor: c.surface, bordercolor: c.border, font: { color: c.text, size: 13 } },
+      showlegend: false,
+      xaxis: { type: "date", showgrid: false, showline: true, linecolor: c.text2, ticks: "",
+               tickformat: "%Y", hoverformat: "%B %Y", dtick: "M12",
+               spikecolor: c.text2, spikethickness: 1, spikedash: "dot", spikemode: "across" },
+      yaxis: { gridcolor: c.grid, zeroline: false, ticks: "", fixedrange: true },
+    };
+  }
+
+  function line(x, y, name, color, width, fmtStr, extra = {}) {
+    return Object.assign({ type: "scatter", mode: "lines", x, y, name,
+      line: { color, width, shape: "linear" },
+      hovertemplate: `${name}: ${fmtStr}<extra></extra>` }, extra);
+  }
+
+  const zeroLine = (c, yref = "y") => ({ type: "line", xref: "paper", x0: 0, x1: 1, yref, y0: 0, y1: 0,
+    line: { color: c.text2, width: 1 } });
+
+  const shocks = DATA.shocks;
+  const shadeShapes = (c) => [
+    ...shocks.map(s => ({ type: "rect", xref: "x", yref: "paper", x0: s.start, x1: s.end, y0: 0, y1: 1,
+      fillcolor: c.shade, line: { width: 0 }, layer: "below" })),
+    ...shocks.slice(1).map(s => ({ type: "line", xref: "x", yref: "paper", x0: s.start, x1: s.start, y0: 0, y1: 1,
+      line: { color: c.surface, width: 4 }, layer: "below" })),
+  ];
+  const shadeLabels = (c, bottom = false) => shocks.map(s => ({ x: s.start, y: bottom ? 0 : 1, xref: "x", yref: "paper",
+    text: s.label, showarrow: false, xanchor: "left", yanchor: bottom ? "bottom" : "top", xshift: 6,
+    yshift: bottom ? 4 : -4, font: { size: 12, color: c.text2 } }));
+
+  // ---------- 1. problem ----------
+  let view = "levels";
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    view = b.dataset.view;
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    renderProblem();
+  }));
+
+  function renderProblem() {
+    const c = tok(), d = DATA.problem, L = baseLayout(c);
+    let traces;
+    if (view === "levels") {
+      $("pTitle").textContent = "Levels, indexed to 2015 average = 100";
+      $("pSub").textContent = `Correlation r = ${fmt(S.r_levels)}`;
+      traces = [
+        line(d.x, d.ip_idx, "Industrial production", c.ip, 2, "%{y:.1f}", { customdata: d.ip_raw,
+          hovertemplate: "Industrial production: %{y:.1f}  <span style='opacity:.7'>(index %{customdata:.1f})</span><extra></extra>" }),
+        line(d.x, d.el_idx, "Electricity consumption", c.el, 2, "%{y:.1f}", { customdata: d.el_raw,
+          hovertemplate: "Electricity consumption: %{y:.1f}  <span style='opacity:.7'>(%{customdata:,.0f} GWh)</span><extra></extra>" }),
+      ];
+    } else {
+      $("pTitle").textContent = "Annual change, %";
+      $("pSub").textContent = `Correlation r = ${fmt(S.r_yoy_raw)}`;
+      traces = [
+        line(d.x, d.ip_yoy, "Industrial production", c.ip, 2, "%{y:.1f} %"),
+        line(d.x, d.el_yoy, "Electricity consumption", c.el, 2, "%{y:.1f} %"),
+      ];
+      L.shapes = [zeroLine(c)];
+    }
+    Plotly.react("chartProblem", traces, L, CONFIG);
+  }
+
+  // ---------- 2. fix ----------
+  function renderFix() {
+    const c = tok(), d = DATA.fix, L = baseLayout(c);
+    L.yaxis = Object.assign({}, L.yaxis, { domain: [0.72, 1], title: { text: "EUR/MWh", font: { size: 11 } }, rangemode: "tozero" });
+    L.yaxis2 = Object.assign({}, L.yaxis, { domain: [0, 0.62], title: { text: "%", font: { size: 11 } }, rangemode: "normal" });
+    L.xaxis = Object.assign({}, L.xaxis, { anchor: "y2" });
+    L.margin.l = 52;
+    L.shapes = [zeroLine(c, "y2"), ...shadeShapes(c)];
+    L.annotations = shadeLabels(c, true);  // bottom, clear of the price peak
+    Plotly.react("chartFix", [
+      line(d.x, d.price_mean, "Price, 12-month mean", c.price, 2, "%{y:.0f} EUR/MWh", { yaxis: "y" }),
+      line(d.x, d.ip_yoy, "Industrial production", c.ip, 2, "%{y:.1f} %", { yaxis: "y2" }),
+      line(d.x, d.el_temp, "Electricity, temp.-adjusted", c.el, 1.5, "%{y:.1f} pp", { yaxis: "y2" }),
+      line(d.x, d.el_price, "Electricity, temp.- and price-adjusted", c.adj, 2.2, "%{y:.1f} pp", { yaxis: "y2" }),
+    ], L, CONFIG);
+  }
+
+  function renderBars() {
+    const c = tok(), d = DATA.bars, L = baseLayout(c);
+    L.hovermode = "closest";
+    L.xaxis = { type: "category", showgrid: false, showline: true, linecolor: c.text2, ticks: "", fixedrange: true,
+                tickfont: { size: 13, color: c.text } };
+    L.yaxis = Object.assign({}, L.yaxis, { range: [-0.4, 1.0], dtick: 0.2, tickformat: ".1f" });
+    L.barmode = "group"; L.bargap = 0.35; L.bargroupgap = 0.12;
+    L.shapes = [zeroLine(c)];
+    const bar = (y, name, color) => ({ type: "bar", x: d.labels, y, name,
+      marker: { color, cornerradius: 4, line: { color: c.surface, width: 2 } },
+      text: y.map(v => fmt(v)), textposition: "outside", cliponaxis: false,
+      textfont: { color: c.text, size: 12 },
+      hovertemplate: `%{x}<br>${name}: r = %{y:.2f}<extra></extra>` });
+    Plotly.react("chartBars", [bar(d.temp, "Temperature-adjusted", c.el),
+                               bar(d.price, "Temperature- and price-adjusted", c.adj)], L, CONFIG);
+  }
+
+  // ---------- 3. test ----------
+  function renderTest() {
+    const c = tok(), L = baseLayout(c);
+    L.shapes = [zeroLine(c), ...shadeShapes(c)];
+    L.annotations = shadeLabels(c);
+    Plotly.react("chartTest", [
+      line(T.x, T.actual, "Actual", c.ip, 2.2, "%{y:.1f} %"),
+      line(T.x, T.ar, "Benchmark", c.bench, 1.4, "%{y:.1f} %"),
+      line(T.x, T.nowcast, "Nowcast", c.adj, 2.2, "%{y:.1f} %"),
+    ], L, CONFIG);
+  }
+
+  // ---------- 4. errors ----------
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August",
+                       "September", "October", "November", "December"];
+  function renderErrors() {
+    const c = tok();
+    const scale = [[0, c.div[0]], [0.25, c.div[1]], [0.5, c.div[2]], [0.75, c.div[3]], [1, c.div[4]]];
+    const custom = E.years.map((y, i) => MONTHS_LONG.map((m, j) =>
+      [`${m} ${y}`, E.actual[i][j] == null ? "" : fmt(E.actual[i][j], 1), E.nowcast[i][j] == null ? "" : fmt(E.nowcast[i][j], 1)]));
+    const trace = { type: "heatmap", z: E.err, x: MONTHS, y: E.years, zmin: -8, zmax: 8, zmid: 0,
+      colorscale: scale, showscale: false, xgap: 2, ygap: 2, customdata: custom, hoverongaps: false,
+      hovertemplate: "%{customdata[0]}<br>Actual %{customdata[1]} %, nowcast %{customdata[2]} %<br>Error: <b>%{z:.1f} pp</b><extra></extra>" };
+    const L = {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Inter, Segoe UI, sans-serif", size: 12, color: c.text2 },
+      margin: { l: 40, r: 4, t: 8, b: 28 },
+      hoverlabel: { bgcolor: c.surface, bordercolor: c.border, font: { color: c.text, size: 13 } },
+      xaxis: { side: "bottom", showgrid: false, ticks: "", fixedrange: true },
+      yaxis: { autorange: "reversed", showgrid: false, ticks: "", fixedrange: true, dtick: 1 },
+    };
+    Plotly.react("chartErrors", [trace], L, { displayModeBar: false, responsive: true });
+  }
+
+  // ---------- 5. meter ----------
+  function renderMeter() {
+    if (!M) return;
+    const c = tok(), L = baseLayout(c);
+    L.xaxis = Object.assign({}, L.xaxis, { dtick: "M6", tickformat: "%b %Y" });
+    L.shapes = [zeroLine(c)];
+    Plotly.react("chartMeter", [
+      line(M.x, M.ip, "Industrial production", c.ip, 2.2, "%{y:.1f} %"),
+      line(M.x, M.total, "Total, temp.- and price-adjusted", c.adj, 2, "%{y:.1f} pp"),
+      line(M.x, M.industry, "Industry user group, temp.-adjusted", c.ind, 2, "%{y:.1f} pp"),
+    ], L, CONFIG);
+  }
+
+  function renderAll() { renderProblem(); renderFix(); renderBars(); renderTest(); renderErrors(); renderMeter(); }
+  renderAll();
+})();
+</script>
+</body>
+</html>

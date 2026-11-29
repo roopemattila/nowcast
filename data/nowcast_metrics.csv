@@ -1,0 +1,81 @@
+lag,period,model,label,n,rmse,mae,relative_rmse_vs_naive,relative_rmse_vs_ar,direction_hit_rate,dm_p_vs_naive,dm_p_vs_ar
+2,All,naive,Naive: last known annual change,93,4.3594,3.4831,1.0000,1.1136,,,
+2,All,ar,Autoregressive benchmark,93,3.9148,3.1857,0.8980,1.0000,0.6237,0.0399,
+2,All,el_raw,AR + raw electricity,93,3.8436,3.0959,0.8817,0.9818,0.6667,0.0444,0.5224
+2,All,el_temp,AR + temperature-adjusted electricity,93,3.7996,3.0677,0.8716,0.9706,0.6774,0.0479,0.4381
+2,All,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),93,3.5806,2.8653,0.8214,0.9146,0.6989,0.0081,0.0262
+2,All,el_temp_price_unres,Same without the sign restriction on the price effect,93,3.8733,3.0052,0.8885,0.9894,0.6989,0.1259,0.8098
+2,All,el_price_w3,Fixed price window 3 months,93,3.7565,3.0246,0.8617,0.9596,0.6882,0.0374,0.2987
+2,All,el_price_w6,Fixed price window 6 months,93,3.7135,2.9987,0.8519,0.9486,0.6882,0.0257,0.1833
+2,All,el_price_w9,Fixed price window 9 months,93,3.6244,2.9154,0.8314,0.9258,0.6882,0.0135,0.0599
+2,All,el_price_w12,Fixed price window 12 months,93,3.5871,2.8697,0.8229,0.9163,0.6989,0.0087,0.0303
+2,2019–2021,naive,Naive: last known annual change,36,3.6364,2.9278,1.0000,0.9595,,,
+2,2019–2021,ar,Autoregressive benchmark,36,3.7898,3.0678,1.0422,1.0000,0.6111,0.7023,
+2,2019–2021,el_raw,AR + raw electricity,36,3.5088,2.8791,0.9649,0.9259,0.7222,0.7773,0.0946
+2,2019–2021,el_temp,AR + temperature-adjusted electricity,36,3.2526,2.6359,0.8945,0.8582,0.7222,0.4297,0.0182
+2,2019–2021,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),36,3.2094,2.5991,0.8826,0.8468,0.7500,0.3551,0.0054
+2,2019–2021,el_temp_price_unres,Same without the sign restriction on the price effect,36,3.7945,2.8013,1.0435,1.0012,0.7500,0.7770,0.9864
+2,2019–2021,el_price_w3,Fixed price window 3 months,36,3.2526,2.6359,0.8945,0.8582,0.7222,0.4297,0.0182
+2,2019–2021,el_price_w6,Fixed price window 6 months,36,3.2480,2.6491,0.8932,0.8570,0.7222,0.4102,0.0133
+2,2019–2021,el_price_w9,Fixed price window 9 months,36,3.2320,2.6256,0.8888,0.8528,0.7500,0.3906,0.0099
+2,2019–2021,el_price_w12,Fixed price window 12 months,36,3.2085,2.5982,0.8823,0.8466,0.7500,0.3541,0.0053
+2,2022–2024,naive,Naive: last known annual change,36,4.6529,3.6997,1.0000,1.1513,,,
+2,2022–2024,ar,Autoregressive benchmark,36,4.0412,3.3090,0.8686,1.0000,0.5556,0.0877,
+2,2022–2024,el_raw,AR + raw electricity,36,4.1840,3.3957,0.8992,1.0353,0.5556,0.3038,0.4893
+2,2022–2024,el_temp,AR + temperature-adjusted electricity,36,4.3510,3.5506,0.9351,1.0766,0.5833,0.5439,0.2413
+2,2022–2024,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),36,4.1660,3.4077,0.8954,1.0309,0.6111,0.3126,0.6022
+2,2022–2024,el_temp_price_unres,Same without the sign restriction on the price effect,36,4.3468,3.5668,0.9342,1.0756,0.6111,0.5370,0.2627
+2,2022–2024,el_price_w3,Fixed price window 3 months,36,4.3475,3.5469,0.9344,1.0758,0.5833,0.5400,0.2471
+2,2022–2024,el_price_w6,Fixed price window 6 months,36,4.2814,3.4897,0.9202,1.0594,0.5833,0.4547,0.3499
+2,2022–2024,el_price_w9,Fixed price window 9 months,36,4.2118,3.4455,0.9052,1.0422,0.5833,0.3739,0.4918
+2,2022–2024,el_price_w12,Fixed price window 12 months,36,4.1811,3.4199,0.8986,1.0346,0.6111,0.3297,0.5637
+2,2025–,naive,Naive: last known annual change,21,4.9376,4.0639,1.0000,1.2643,,,
+2,2025–,ar,Autoregressive benchmark,21,3.9054,3.1765,0.7910,1.0000,0.7619,0.0028,
+2,2025–,el_raw,AR + raw electricity,21,3.7827,2.9538,0.7661,0.9686,0.7619,0.0029,0.5304
+2,2025–,el_temp,AR + temperature-adjusted electricity,21,3.6531,2.9803,0.7399,0.9354,0.7619,0.0064,0.3491
+2,2025–,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),21,3.0606,2.3917,0.6199,0.7837,0.7619,0.0041,0.0346
+2,2025–,el_temp_price_unres,Same without the sign restriction on the price effect,21,3.0606,2.3917,0.6199,0.7837,0.7619,0.0041,0.0346
+2,2025–,el_price_w3,Fixed price window 3 months,21,3.4576,2.7958,0.7003,0.8853,0.8095,0.0054,0.1454
+2,2025–,el_price_w6,Fixed price window 6 months,21,3.4006,2.7563,0.6887,0.8707,0.8095,0.0061,0.1395
+2,2025–,el_price_w9,Fixed price window 9 months,21,3.1399,2.5033,0.6359,0.8040,0.7619,0.0046,0.0563
+2,2025–,el_price_w12,Fixed price window 12 months,21,3.0606,2.3917,0.6199,0.7837,0.7619,0.0041,0.0346
+1,All,naive,Naive: last known annual change,93,3.7799,3.0489,1.0000,1.0703,,,
+1,All,ar,Autoregressive benchmark,93,3.5315,2.7169,0.9343,1.0000,0.6882,0.1661,
+1,All,el_raw,AR + raw electricity,93,3.4724,2.6670,0.9186,0.9833,0.6882,0.1350,0.4590
+1,All,el_temp,AR + temperature-adjusted electricity,93,3.4855,2.6491,0.9221,0.9870,0.7097,0.1798,0.6835
+1,All,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),93,3.3791,2.5567,0.8940,0.9569,0.7204,0.0694,0.1924
+1,All,el_temp_price_unres,Same without the sign restriction on the price effect,93,3.6140,2.7380,0.9561,1.0234,0.7097,0.4950,0.5411
+1,All,el_price_w3,Fixed price window 3 months,93,3.4648,2.6282,0.9166,0.9811,0.7097,0.1561,0.5638
+1,All,el_price_w6,Fixed price window 6 months,93,3.4363,2.6093,0.9091,0.9730,0.7312,0.1180,0.4108
+1,All,el_price_w9,Fixed price window 9 months,93,3.3800,2.5618,0.8942,0.9571,0.7097,0.0670,0.1949
+1,All,el_price_w12,Fixed price window 12 months,93,3.3567,2.5483,0.8880,0.9505,0.7312,0.0600,0.1418
+1,2019–2021,naive,Naive: last known annual change,36,3.2969,2.6079,1.0000,0.9437,,,
+1,2019–2021,ar,Autoregressive benchmark,36,3.4937,2.7957,1.0597,1.0000,0.6111,0.6052,
+1,2019–2021,el_raw,AR + raw electricity,36,3.3624,2.6582,1.0199,0.9624,0.6944,0.8696,0.2522
+1,2019–2021,el_temp,AR + temperature-adjusted electricity,36,3.1636,2.4166,0.9596,0.9055,0.6944,0.7464,0.0573
+1,2019–2021,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),36,3.1450,2.4048,0.9539,0.9002,0.6944,0.6964,0.0378
+1,2019–2021,el_temp_price_unres,Same without the sign restriction on the price effect,36,3.6848,2.7824,1.1177,1.0547,0.6667,0.4104,0.4186
+1,2019–2021,el_price_w3,Fixed price window 3 months,36,3.1656,2.4179,0.9602,0.9061,0.6944,0.7497,0.0587
+1,2019–2021,el_price_w6,Fixed price window 6 months,36,3.1615,2.4176,0.9589,0.9049,0.6944,0.7298,0.0462
+1,2019–2021,el_price_w9,Fixed price window 9 months,36,3.1285,2.3888,0.9489,0.8955,0.6944,0.6560,0.0265
+1,2019–2021,el_price_w12,Fixed price window 12 months,36,3.1276,2.3979,0.9486,0.8952,0.7222,0.6700,0.0214
+1,2022–2024,naive,Naive: last known annual change,36,4.3084,3.5849,1.0000,1.1343,,,
+1,2022–2024,ar,Autoregressive benchmark,36,3.7984,2.7799,0.8816,1.0000,0.7500,0.0402,
+1,2022–2024,el_raw,AR + raw electricity,36,3.8282,2.8525,0.8885,1.0078,0.6667,0.1214,0.8303
+1,2022–2024,el_temp,AR + temperature-adjusted electricity,36,4.0379,3.0524,0.9372,1.0631,0.7222,0.4386,0.2299
+1,2022–2024,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),36,3.9578,3.0024,0.9186,1.0420,0.7500,0.3017,0.3990
+1,2022–2024,el_temp_price_unres,Same without the sign restriction on the price effect,36,4.0276,3.0931,0.9348,1.0603,0.7500,0.4116,0.2526
+1,2022–2024,el_price_w3,Fixed price window 3 months,36,4.0368,3.0500,0.9370,1.0628,0.7222,0.4368,0.2321
+1,2022–2024,el_price_w6,Fixed price window 6 months,36,3.9970,3.0166,0.9277,1.0523,0.7500,0.3685,0.3089
+1,2022–2024,el_price_w9,Fixed price window 9 months,36,3.9536,2.9990,0.9176,1.0409,0.7500,0.2989,0.4135
+1,2022–2024,el_price_w12,Fixed price window 12 months,36,3.9359,3.0009,0.9135,1.0362,0.7500,0.2759,0.4797
+1,2025–,naive,Naive: last known annual change,21,3.5802,2.8860,1.0000,1.1572,,,
+1,2025–,ar,Autoregressive benchmark,21,3.0939,2.4737,0.8642,1.0000,0.7143,0.0620,
+1,2025–,el_raw,AR + raw electricity,21,2.9820,2.3639,0.8329,0.9638,0.7143,0.1068,0.5548
+1,2025–,el_temp,AR + temperature-adjusted electricity,21,2.9482,2.3566,0.8235,0.9529,0.7143,0.1033,0.4608
+1,2025–,el_temp_price,AR + temperature- and price-adjusted electricity (window chosen in real time),21,2.5997,2.0532,0.7261,0.8402,0.7143,0.0493,0.1127
+1,2025–,el_temp_price_unres,Same without the sign restriction on the price effect,21,2.5997,2.0532,0.7261,0.8402,0.7143,0.0493,0.1127
+1,2025–,el_price_w3,Fixed price window 3 months,21,2.8372,2.2656,0.7925,0.9170,0.7143,0.0792,0.2784
+1,2025–,el_price_w6,Fixed price window 6 months,21,2.7875,2.2395,0.7786,0.9010,0.7619,0.0828,0.2706
+1,2025–,el_price_w9,Fixed price window 9 months,21,2.6494,2.1088,0.7400,0.8563,0.6667,0.0577,0.1595
+1,2025–,el_price_w12,Fixed price window 12 months,21,2.5638,2.0304,0.7161,0.8286,0.7143,0.0521,0.1148

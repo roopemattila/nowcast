@@ -1,0 +1,2 @@
+month,lag,nowcast,low_80,high_80,naive,ar,chosen_window
+2026-10-01,1,4.375,-0.629,8.092,4.437,3.235,12

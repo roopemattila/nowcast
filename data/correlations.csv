@@ -1,0 +1,8 @@
+kind,x,y,pearson_r,n_months,first,last
+levels,ip_original,consumption_gwh,0.1492,141,2015-01,2026-09
+levels,ip_working_day_adj,consumption_gwh,0.1444,141,2015-01,2026-09
+yoy,ip_original_yoy,consumption_gwh_yoy,0.2050,129,2016-01,2026-09
+yoy,ip_working_day_adj_yoy,consumption_gwh_yoy,0.2290,129,2016-01,2026-09
+levels,consumption_gwh,temp_c,-0.9210,142,2015-01,2026-10
+levels,ip_original,temp_c,-0.1529,141,2015-01,2026-09
+yoy,consumption_gwh_yoy,temp_c_yoy_diff,-0.7014,130,2016-01,2026-10
