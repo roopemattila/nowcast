@@ -2,8 +2,8 @@
 
 Fingrid does not publish the day-ahead (spot) price, but it publishes the
 imbalance price, which equals the day-ahead Finland price in every hour
-without balancing activations. Its monthly mean therefore follows the spot
-price closely and serves as a price proxy here.
+without balancing activations. It differs from the spot price in balancing
+hours, so it is a proxy; the analysis uses it only as a 12-month average.
 
 - Until 31.10.2021: dataset 92, "The price of consumption imbalance electricity".
 - From 1.11.2021: dataset 319, "Imbalance price" (single-price model).

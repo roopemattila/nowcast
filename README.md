@@ -134,9 +134,10 @@ Results are in `data/feature_correlations.csv` and the monthly features in
 
 Fingrid does not publish the day-ahead (spot) price. The imbalance price is
 used instead, because it equals the day-ahead Finland price in every hour
-without balancing activations. Its annual means are within about ten percent of
-the published spot averages, slightly higher because balancing hours are priced
-above spot. The series combines dataset 92 until
+without balancing activations. In balancing hours it differs from the spot
+price, so it is a proxy, not the spot price itself. It is used here only
+through a 12-month average, where those hourly differences largely even out.
+The series combines dataset 92 until
 October 2021 and dataset 319 from November 2021, when the settlement model
 changed.
 
@@ -239,6 +240,17 @@ RMSE is in percentage points. "vs. AR" is the RMSE relative to the
 autoregressive benchmark. p is the Diebold–Mariano test against the benchmark,
 with the Harvey–Leybourne–Newbold small-sample correction.
 
+Annual changes are measured as log differences × 100 throughout. For values of
+this size they are close to percentage changes: −10 log points equal about
+−9.5 %.
+
+**Robustness of the test.** Annual changes of consecutive months overlap, so
+nowcast errors can be autocorrelated, which would make the standard
+Diebold–Mariano p-value too small. With a Newey–West variance (4 lags) the
+p-value against the benchmark is 0.034 for the main timing (0.026 without the
+correction) and 0.19 for the later timing, so the conclusions do not change.
+Both are in `data/nowcast_metrics.csv`.
+
 ![Nowcast backtest](figures/nowcast_backtest.png)
 
 Findings:
@@ -254,6 +266,11 @@ Findings:
   smaller in 2019–2021 and 22 % smaller from 2025, but 3 % larger in 2022–2024.
 - **Large shocks are still missed.** The model does not foresee the spring 2020
   collapse or the 2024 political strikes.
+- **The nowcast is biased upwards and slow at turning points.** On average it
+  was 0.8 percentage points too high, about as much as the benchmark (0.7), so
+  the bias comes from the autoregressive part, not from electricity. It was too
+  optimistic in the 2020 and 2023 downturns and too cautious in the 2022
+  upswing.
 
 Caveats:
 

@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nowcasting Finnish Industry</title>
 <meta name="description" content="Can hourly electricity data nowcast Finnish industrial production? A nowcasting model tested out of sample with open data from Statistics Finland, Fingrid and the Finnish Meteorological Institute.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <style>
   :root {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
     --bg: #fbfaf7;
     --surface: #ffffff;
     --text: #191919;
@@ -82,7 +81,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 16px/1.6 Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font: 16px/1.6 var(--font-sans);
   }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
   header.hero { padding: 72px 0 32px; }
@@ -91,7 +90,7 @@
     color: var(--text-2); margin: 0 0 16px;
   }
   h1 {
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 700;
+    font-family: var(--font-serif); font-weight: 700;
     font-size: clamp(32px, 5.5vw, 54px); line-height: 1.08; letter-spacing: -0.015em;
     margin: 0 0 20px; max-width: 18ch;
   }
@@ -118,7 +117,7 @@
 
   section { padding: 48px 0 8px; }
   h2 {
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 700;
+    font-family: var(--font-serif); font-weight: 700;
     font-size: clamp(24px, 3.4vw, 32px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em;
   }
   .step { font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
@@ -326,7 +325,7 @@
       </div>
       <div id="chartTest" class="chart"></div>
       <div class="tbl-wrap"><table id="testTable"></table></div>
-      <p class="note">RMSE: root mean squared error, percentage points. Relative: error compared with the autoregressive benchmark; below 1 is better. p: Diebold–Mariano test against the benchmark.</p>
+      <p class="note">RMSE: root mean squared error, percentage points. Relative: error compared with the autoregressive benchmark; below 1 is better. p: Diebold–Mariano test against the benchmark. The conclusions hold with an autocorrelation-robust (Newey–West) version of the test.</p>
     </div>
 
     <div class="card" id="trackCard" hidden>
@@ -414,7 +413,7 @@
     <div class="method">
       <div>
         <h3>Industrial production</h3>
-        <p>Statistics Finland, volume index of industrial output, total industry (BCD), 2021 = 100, via the PxWeb API. Working-day adjusted series for annual changes.</p>
+        <p>Statistics Finland, volume index of industrial output, total industry (BCD), 2021 = 100, via the PxWeb API. Working-day adjusted series for annual changes, measured as log differences × 100, which are close to percentage changes (−10 log points ≈ −9.5 %).</p>
       </div>
       <div>
         <h3>Electricity consumption</h3>
@@ -447,6 +446,7 @@
 
 <script>
 const DATA = /*__DATA__*/null;
+const FONT_SANS = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim();
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -565,7 +565,7 @@ const DATA = /*__DATA__*/null;
   function baseLayout(c) {
     return {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      font: { family: "Inter, Segoe UI, sans-serif", size: 12, color: c.text2 },
+      font: { family: FONT_SANS, size: 12, color: c.text2 },
       margin: { l: 44, r: 12, t: 12, b: 36 },
       hovermode: "x unified",
       hoverlabel: { bgcolor: c.surface, bordercolor: c.border, font: { color: c.text, size: 13 } },
@@ -689,7 +689,7 @@ const DATA = /*__DATA__*/null;
       hovertemplate: "%{customdata[0]}<br>Actual %{customdata[1]} %, nowcast %{customdata[2]} %<br>Error: <b>%{z:.1f} pp</b><extra></extra>" };
     const L = {
       paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      font: { family: "Inter, Segoe UI, sans-serif", size: 12, color: c.text2 },
+      font: { family: FONT_SANS, size: 12, color: c.text2 },
       margin: { l: 40, r: 4, t: 8, b: 28 },
       hoverlabel: { bgcolor: c.surface, bordercolor: c.border, font: { color: c.text, size: 13 } },
       xaxis: { side: "bottom", showgrid: false, ticks: "", fixedrange: true },

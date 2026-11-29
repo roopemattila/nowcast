@@ -192,6 +192,26 @@ def diebold_mariano(e_model: pd.Series, e_bench: pd.Series) -> float:
     return float(2 * stats.t.sf(abs(dm), df=n - 1))
 
 
+NW_LAGS = 4  # Newey-West lags for the autocorrelation-robust Diebold-Mariano test
+
+
+def diebold_mariano_hac(e_model: pd.Series, e_bench: pd.Series, lags: int = NW_LAGS) -> float:
+    """Two-sided Diebold-Mariano p-value with a Newey-West (Bartlett) variance.
+
+    Annual changes of consecutive months overlap, so nowcast errors can be
+    autocorrelated. This version does not assume independent errors."""
+    d = (e_model ** 2 - e_bench ** 2).dropna().values
+    n = len(d)
+    if n < 8:
+        return np.nan
+    dev = d - d.mean()
+    gamma = [np.sum(dev[k:] * dev[: n - k]) / n for k in range(lags + 1)]
+    var = gamma[0] + 2 * sum((1 - k / (lags + 1)) * gamma[k] for k in range(1, lags + 1))
+    if var <= 0:
+        return np.nan
+    return float(2 * stats.t.sf(abs(d.mean() / np.sqrt(var / n)), df=n - 1))
+
+
 def metrics(bt: pd.DataFrame, lag: int) -> pd.DataFrame:
     rows = []
     for period, (a, b) in {"All": (EVAL_START, None), **PERIODS}.items():
@@ -208,10 +228,12 @@ def metrics(bt: pd.DataFrame, lag: int) -> pd.DataFrame:
             rows.append({
                 "lag": lag, "period": period, "model": m, "label": label, "n": int(e.notna().sum()),
                 "rmse": rmse, "mae": e.abs().mean(),
+                "mean_error": -e.mean(),  # actual minus nowcast; negative = nowcast too high
                 "relative_rmse_vs_naive": rmse / rmse_naive, "relative_rmse_vs_ar": rmse / rmse_ar,
                 "direction_hit_rate": np.nan if m == "naive" else float(hit),
                 "dm_p_vs_naive": np.nan if m == "naive" else diebold_mariano(e, err_naive),
                 "dm_p_vs_ar": np.nan if m in ("naive", "ar") else diebold_mariano(e, err_ar),
+                "dm_p_vs_ar_nw": np.nan if m in ("naive", "ar") else diebold_mariano_hac(e, err_ar),
             })
     return pd.DataFrame(rows)
 

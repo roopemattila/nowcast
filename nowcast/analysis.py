@@ -165,7 +165,7 @@ def plot_interactive(df: pd.DataFrame, corr: pd.DataFrame) -> None:
         template="plotly_white", hovermode="x unified", height=640,
         margin=dict(l=50, r=20, t=110, b=70),
         legend=dict(orientation="h", x=0.01, y=1.1, xanchor="left", font=dict(color=TEXT)),
-        font=dict(family="Inter, Segoe UI, Arial, sans-serif", color=TEXT_2, size=12),
+        font=dict(family='system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', color=TEXT_2, size=12),
         hoverlabel=dict(bgcolor="white", font=dict(color=TEXT)),
     )
     fig.update_annotations(font=dict(size=13, color=TEXT), xanchor="left", x=0.0)
