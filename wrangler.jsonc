@@ -1,10 +1,16 @@
 // Cloudflare Workers configuration: serves the static results page in docs/.
 // Cloudflare rebuilds and redeploys on every push to main, including the
 // weekly data update commit from GitHub Actions.
+//
+// The page is published at https://mtla.fi/nowcast/ (the mtla.fi Worker
+// forwards to this one). worker.js redirects the old nowcast.mtla.fi there.
 {
   "name": "nowcast",
   "compatibility_date": "2026-11-01",
+  "main": "worker.js",
   "assets": {
-    "directory": "./docs"
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": true
   }
 }
