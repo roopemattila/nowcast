@@ -1,5 +1,5 @@
 series,label,r_vs_ip_yoy,n_months,first,last
 industry_raw_yoy,"Industry user group, raw",0.3844,26,2024-08,2026-09
 industry_adj_yoy,"Industry user group, temperature-adjusted",0.2944,26,2024-08,2026-09
-total_temp_adj_yoy,"Total consumption, temperature-adjusted",0.5018,26,2024-08,2026-09
-total_temp_price_adj_yoy,"Total consumption, temperature- and price-adjusted",0.7164,26,2024-08,2026-09
+total_temp_adj_yoy,"Total consumption, temperature-adjusted",0.5012,26,2024-08,2026-09
+total_temp_price_adj_yoy,"Total consumption, temperature- and price-adjusted",0.7155,26,2024-08,2026-09
